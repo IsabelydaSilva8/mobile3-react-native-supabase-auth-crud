@@ -1,17 +1,23 @@
+import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { Alert, Button, Text, TextInput, View } from 'react-native';
+import { Alert, View } from 'react-native';
+import { Button, Text, TextInput } from 'react-native-paper';
 import { supabase } from '../../lib/supabase';
 
 
 export function Register() {
-  const [nome, setNome] = useState(''); 
+  const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  
+  const navigation = useNavigation<any>();
 
   async function handleRegister() {
-    if (!nome.trim()) return Alert.alert('Aviso', 'Digite um nome de usuário.');
+    if (!nome.trim()) {
+      return Alert.alert('Aviso', 'Digite um nome de usuário.');
+    }
 
-    const { data, error } = await supabase.auth.signUp({
+    const { error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -21,14 +27,22 @@ export function Register() {
       },
     });
 
-  return (
-    <View>
-      <Text>Criar Conta</Text>
+    if (error) {
+      return Alert.alert('Erro ao cadastrar', error.message);
+    }
 
-       <TextInput
+    Alert.alert('Sucesso', 'Conta criada! Verifique seu e-mail ou faça login.');
+    navigation.navigate('Login');
+  } 
+  return (
+    <View style={{ padding: 20, gap: 12, flex: 1, justifyContent: 'center' }}>
+      <Text variant="headlineMedium">Criar Conta</Text>
+
+      <TextInput
         placeholder="Nome de usuário (ex: joaosilva)"
         value={nome}
         onChangeText={setNome}
+        autoCapitalize="none"
       />
 
       <TextInput
@@ -46,9 +60,13 @@ export function Register() {
         secureTextEntry
       />
 
-      <Button title="Cadastrar" onPress={handleRegister} />
-      <Button title="Já tem conta? Fazer Login" onPress={() => navigation.navigate('Login')} />
+      <Button onPress={handleRegister}>Cadastrar</Button>
+
+      <Button
+        onPress={() => navigation.navigate('Login')}
+      >
+        Já tem conta? Fazer Login
+      </Button>
     </View>
   );
-}
 }

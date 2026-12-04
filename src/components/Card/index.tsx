@@ -1,4 +1,4 @@
-import { Button, Text, View } from 'react-native';
+import { Button, Card, Text } from 'react-native-paper';
 
 export interface Post {
   id: string;
@@ -10,25 +10,30 @@ export interface Post {
 
 interface CardProps {
   post: Post;
-  isOwner: boolean; // Diz se o usuário logado é o dono deste card
-  onEdit: (post: Post) => void; // Função disparada ao clicar em Editar
-  onDelete: (id: string) => void; // Função disparada ao clicar em Excluir
+  isOwner: boolean; 
+  onEdit: (post: Post) => void; 
+  onDelete: (id: string) => void; 
 }
 
 export function PostCard({ post, isOwner, onEdit, onDelete }: CardProps) {
   return (
-    <View>
-      <Text>AutorName: {post.autor_nome || post.autor_email}</Text>
-      <Text>AutorEmail: {post.autor_email}</Text>
-      <Text>Mensagem: {post.texto}</Text>
+    <Card mode="elevated" style={{ marginBottom: 12 }}>
+      <Card.Title
+        title={post.autor_nome || post.autor_email}
+        subtitle={post.autor_email}
+      />
+      <Card.Content>
+        <Text variant="bodyLarge">{post.texto}</Text>
+      </Card.Content>
 
-      {/* Só exibe os botões se isOwner for verdadeiro */}
       {isOwner && (
-        <View>
-          <Button title="Editar" onPress={() => onEdit(post)} />
-          <Button title="Excluir" onPress={() => onDelete(post.id)} />
-        </View>
+        <Card.Actions>
+          <Button onPress={() => onEdit(post)}>Editar</Button>
+          <Button textColor="#d32f2f" onPress={() => onDelete(post.id)}>
+            Excluir
+          </Button>
+        </Card.Actions>
       )}
-    </View>
+    </Card>
   );
 }
